@@ -59,7 +59,7 @@ button{font-family:inherit;color:inherit}
 .caps{font-family:var(--en);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
 
 /* ───────── ENVELOPE STAGE ───────── */
-#stage{position:fixed;top:0;left:50%;width:100%;max-width:390px;height:100%;transform:translateX(-50%);z-index:50;overflow:hidden;
+#stage{touch-action:manipulation;position:fixed;top:0;left:50%;width:100%;max-width:390px;height:100%;transform:translateX(-50%);z-index:50;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity .6s ease;
   -webkit-user-select:none;user-select:none}
 #stage.done{opacity:0;pointer-events:none}
@@ -154,6 +154,8 @@ section{position:relative}
 .folio i{font-style:italic;letter-spacing:.08em;font-size:12px}
 
 /* cover */
+.cover.instant .rv{transition:none}
+.cover.instant .sheen{animation:none}
 .cover{padding:calc(66px + env(safe-area-inset-top)) 30px var(--section-gap);display:flex;flex-direction:column;align-items:center;text-align:center}
 .mast{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:11px;border-bottom:1px solid var(--line);font-family:var(--en);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
 .mast span:first-child{text-align:left}.mast span:last-child{text-align:right}
@@ -1748,22 +1750,60 @@ section{position:relative}
       const anim = el.animate(frames, { duration: dur, delay, easing: 'linear', fill: 'both' });
       anim.onfinish = () => el.remove();
     }
-    at(4600, () => { layer.innerHTML = ''; });
+    afterOpen(4600, () => layer.replaceChildren());
   }
 
   /* envelope sequence */
   const stage = $('#stage'), card = $('#card'), flap = $('#flap'), main = $('#main');
-  let opened = false;
+  const envelope = $('#envelope');
+  const envelopeTimers = [];
+  let envelopeState = 'closed';
+
+  function afterOpen(delay, step){
+    envelopeTimers.push(at(delay, step));
+  }
 
   function openEnvelope(){
-    if (opened) return; opened = true;
+    if (envelopeState !== 'closed') return;
+    envelopeState = 'opening';
+    envelope.setAttribute('aria-label', '애니메이션 건너뛰고 청첩장 보기');
     startMusic();
-    stage.classList.add('s1');                        // seal pops off and drops
-    at(360,  () => stage.classList.add('s2'));        // flap folds back, liner shows
-    at(620,  petals);
-    at(880,  () => { flap.style.zIndex = 1; });       // flap passes 90° → behind card
-    at(1400, () => stage.classList.add('s3'));        // card slides up with its face showing
-    at(2750, expand);                                 // card grows into the cover
+    stage.classList.add('s1');
+    afterOpen(360,  () => stage.classList.add('s2'));
+    afterOpen(620,  petals);
+    afterOpen(880,  () => { flap.style.zIndex = 1; });
+    afterOpen(1400, () => stage.classList.add('s3'));
+    afterOpen(2750, expand);
+  }
+
+  function finishEnvelope(skip = false){
+    if (envelopeState !== 'opening') return;
+    envelopeState = 'open';
+    const cover = $('#cover');
+    if (skip) {
+      envelopeTimers.forEach(id => clearTimeout(id));
+      const layer = $('#petals');
+      layer.getAnimations?.({subtree:true}).forEach(animation => animation.cancel());
+      layer.replaceChildren();
+      cover.classList.add('instant');
+    }
+    main.classList.add('show');
+    document.documentElement.classList.remove('locked');
+    window.scrollTo(0, 0);
+    cover.classList.add('in');
+    bgm.classList.add('show');
+    startReveal();
+    if (skip) {
+      stage.remove();
+    } else {
+      stage.classList.add('done');
+      at(700, () => stage.remove());
+    }
+  }
+
+  function tapEnvelope(){
+    if (envelopeState === 'opening') finishEnvelope(true);
+    else openEnvelope();
   }
 
   function expand(){
@@ -1789,21 +1829,15 @@ section{position:relative}
     core.style.transform = 'translate(' + (t.left - c0.left) + 'px,' + (t.top - c0.top) + 'px) scale(' + k + ')';
     stage.classList.add('s5');
 
-    at(1200, () => {
-      main.classList.add('show');
-      document.documentElement.classList.remove('locked');
-      window.scrollTo(0, 0);
-      $('#cover').classList.add('in');
-      stage.classList.add('done');
-      bgm.classList.add('show');
-      startReveal();
-      at(700, () => stage.remove());
-    });
+    afterOpen(1200, () => finishEnvelope());
   }
 
-  stage.addEventListener('click', openEnvelope);
-  $('#envelope').addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  stage.addEventListener('click', tapEnvelope);
+  envelope.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) tapEnvelope();
+    }
   });
 
   /* LOVEFLIX를 보고 돌아오면 원래 보던 갤러리 위치를 복원합니다. */

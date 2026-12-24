@@ -78,17 +78,20 @@ h1{font:400 clamp(48px,min(15vw,7.9svh),84px)/1.12 Harbour,serif;letter-spacing:
 #couple img{width:var(--avatar-size);aspect-ratio:1;object-fit:cover;object-position:center 13%;margin:0 auto 9px;border-radius:19%;box-shadow:0 0 0 1px #ffffff30;transition:transform .25s,box-shadow .25s}
 #couple:focus-visible img{box-shadow:0 0 0 2px white}
 @media(hover:hover) and (pointer:fine){#couple:hover img{box-shadow:0 0 0 2px white}}
+/* 첫 300ms는 같은 속도로 함께 커지고, 그 뒤에는 사진만 조금 더 확대합니다. */
+#profiles{--entrance:cubic-bezier(.22,.08,.27,1);--photo-zoom:1.03}
+.portrait{transform-origin:50% 37%;transform:scale(var(--photo-zoom))}
 #profiles.reveal{animation:reveal .16s ease-out backwards}
-/* 배경과 프로필은 한 프레임에 시작합니다. 확대는 원래 크기에서 끝납니다. */
-#profiles.reveal .portrait{animation:posterIn .41s cubic-bezier(.24,.07,.22,1) backwards;transform-origin:50% 46%}
-#profiles.reveal .choose :is(.brand,h1,.launch,.select){animation:avatarIn .32s cubic-bezier(.21,.08,.23,1) backwards;--entry-size:.93}
-#profiles.reveal #couple{animation:avatarIn .32s cubic-bezier(.21,.08,.23,1) backwards;transform-origin:50% 40%}
+#profiles.reveal .portrait{animation:posterIn .6s var(--entrance) backwards}
+#profiles.reveal .choose :is(.brand,h1,.launch,.select){animation:avatarIn .3s var(--entrance) backwards;--entry-size:.93}
+#profiles.reveal #couple{animation:avatarIn .3s var(--entrance) backwards;transform-origin:50% 40%}
 @keyframes posterIn{
-  from{opacity:0;transform:scale(.86)}
-  to{opacity:1;transform:scale(1)}
+  0%{opacity:0;transform:scale(.86)}
+  50%{opacity:1;transform:scale(1);animation-timing-function:cubic-bezier(.12,.45,.33,1)}
+  100%{opacity:1;transform:scale(var(--photo-zoom))}
 }
 @keyframes avatarIn{
-  from{opacity:0;transform:scale(var(--entry-size,.83))}
+  from{opacity:0;transform:scale(var(--entry-size,.86))}
   to{opacity:1;transform:scale(1)}
 }
 @keyframes reveal{from{opacity:0}to{opacity:1}}
@@ -465,7 +468,7 @@ function enterProfiles(animate = false) {
   profiles.inert = false;
   if (animate && !reducedMotion) profiles.classList.add('reveal');
 }
-intro.onclick = () => enterProfiles();
+intro.onclick = () => enterProfiles(true);
 openingMark.addEventListener('animationend',event => {
   if (event.target === openingMark && event.animationName === 'unfold') enterProfiles(true);
 });

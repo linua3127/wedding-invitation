@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F3EEE2">
-<!-- 참석 접수 전용 웹 앱입니다. 명단과 합계는 비공개 시트에서 확인합니다. -->
+<!-- 참석 접수 및 필름 평가용 웹 앱입니다. 명단과 합계는 비공개 시트에서 확인합니다. -->
 <meta name="rsvp-endpoint" content="https://script.google.com/macros/s/AKfycbywHB9E1OYEH_Qt65h_Yo-3EcXBL26jsgzJhHbrZfNSlEPe10xQyDUTz8qhOlljG0M/exec">
 <!-- 네이버 클라우드 Maps > Web 서비스 URL에 https://linua3127.github.io 를 등록합니다. -->
 <meta name="naver-map-client-id" content="sixkxgqyng">
@@ -16,7 +16,9 @@
 <meta property="og:title" content="김기영 · 김민경 결혼합니다">
 <meta property="og:description" content="2027년 4월 18일 일요일 오후 1시 · 웨딩메르디앙 8층 아토아띠홀">
 <meta property="og:locale" content="ko_KR">
-<!-- 배포 주소가 정해지면 추가: <meta property="og:url" content="https://..."> -->
+<meta property="og:url" content="https://linua3127.github.io/wedding-invitation/">
+<meta property="og:image" content="https://linua3127.github.io/wedding-invitation/film/together.webp">
+<script defer src="wedding-share.js"></script>
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="김기영 · 김민경 결혼합니다">
 <meta name="twitter:description" content="2027년 4월 18일 일요일 오후 1시 · 웨딩메르디앙 8층 아토아띠홀">
@@ -1596,23 +1598,9 @@ section{position:relative}
   })();
 
 
-  /* share */
-  const cleanUrl = location.href.split('#')[0].replace(/[?&]open=1/, '').replace(/\?$/, '');
-  function hasPublicLink(){
-    if (location.protocol === 'https:' || location.protocol === 'http:') return true;
-    toast('웹에 게시한 뒤 링크를 공유할 수 있어요.');
-    return false;
-  }
+  /* 카카오톡 공유와 링크 복사는 독립적으로 동작합니다. */
   $('#copyLink').addEventListener('click', () => {
-    if (hasPublicLink()) copyText(cleanUrl, '링크가 복사되었어요');
-  });
-  $('#shareKakao').addEventListener('click', async () => {
-    if (!hasPublicLink()) return;
-    const data = { title: '김기영 · 김민경 결혼합니다', text: '2027년 4월 18일 일요일 오후 1시 · 웨딩메르디앙 8층 아토아띠홀', url: cleanUrl };
-    if (navigator.share){
-      try { await navigator.share(data); return; } catch(e){ if (e && e.name === 'AbortError') return; }
-    }
-    copyText(cleanUrl, '링크를 복사했어요 · 카카오톡에 붙여넣어 주세요');
+    copyText(document.querySelector('meta[property="og:url"]').content, '링크가 복사되었어요');
   });
 
   /* music box (Web Audio, no files) */

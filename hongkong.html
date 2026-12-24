@@ -36,13 +36,21 @@ button svg,a svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;fil
 .round{position:absolute;z-index:2;display:grid;place-items:center;background:rgba(24,23,23,.62);color:#fff;border:1px solid #ffffff30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);width:44px;height:44px;border-radius:50%}
 .brand{color:var(--red)}
 #intro{position:fixed;inset:0;width:100%;height:100%;display:grid;place-items:center;background:#000;z-index:10;color:#e21420;overflow:hidden}
-#intro svg{width:min(71vw,47vh,390px);height:auto;stroke:none;animation:word 1.94s both}
-@keyframes word{
-  0%{opacity:0;clip-path:inset(0 89.3% 0 0);transform:translateX(44.65%)}
-  10%,21%{opacity:1;clip-path:inset(0 89.3% 0 0);transform:translateX(44.65%)}
-  76%{opacity:1;clip-path:inset(0);transform:translateX(0)}
-  92%{opacity:1}100%{opacity:0}
+#openingMark{width:min(71vw,47vh,390px);height:auto;stroke:none;animation:unfold 2.24s both}
+@keyframes unfold{
+  0%,12%{transform:translateX(44.65%)}
+  78%,100%{transform:translateX(0)}
+  0%,93%{opacity:1}
+  100%{opacity:0}
 }
+/* 각 획의 시작점을 고정하고 그 방향으로만 늘립니다. */
+#ribbons rect{transform-box:fill-box;animation:ink var(--time,150ms) cubic-bezier(.32,.04,.34,1) var(--at) backwards}
+#ribbons .down{transform-origin:center top;--from:scaleY(0)}
+#ribbons .up{transform-origin:center bottom;--from:scaleY(0)}
+#ribbons .right{transform-origin:left center;--from:scaleX(0)}
+#ribbons .left{transform-origin:right center;--from:scaleX(0)}
+#ribbons .finish{animation:reveal 330ms ease-in-out var(--at) backwards}
+@keyframes ink{from{transform:var(--from)}to{transform:none}}
 #profiles{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;min-height:100vh;min-height:100dvh;overflow:hidden;text-align:center;background:#5c4e43}
 #home{top:calc(14px + var(--top));left:max(15px,env(safe-area-inset-left))}
 .portrait,.shade{position:absolute;inset:0;z-index:-2;width:100%}
@@ -57,7 +65,26 @@ h1{font:400 clamp(48px,min(15vw,7.9svh),84px)/1.12 Harbour,serif;letter-spacing:
 #couple{font-size:clamp(15px,1.85svh,19px);border-radius:14px;line-height:1.5}
 #couple img{width:clamp(75px,10.4svh,112px);aspect-ratio:1;object-fit:cover;object-position:center 13%;margin:0 auto 9px;border-radius:19%;box-shadow:0 0 0 1px #ffffff30;transition:transform .25s,box-shadow .25s}
 #couple:hover img,#couple:focus-visible img{transform:scale(1.045);box-shadow:0 0 0 2px white}
-#profiles.reveal{animation:reveal .45s both}
+#profiles.reveal{animation:reveal .2s ease-out backwards}
+#profiles.reveal .portrait{animation:posterIn .58s cubic-bezier(.32,.1,.28,1) .045s backwards;transform-origin:50% 46%}
+#profiles.reveal .choose :is(.brand,h1,.launch){animation:titleIn .42s .1s ease-out backwards}
+#profiles.reveal .select,#profiles.reveal #home{animation:reveal .33s .2s ease-out backwards}
+#profiles.reveal #couple{animation:avatarIn .52s .235s backwards;transform-origin:50% 40%}
+@keyframes posterIn{
+  0%{opacity:0;transform:translateY(3%) scale(.83)}
+  70%{opacity:1;transform:translateY(0) scale(1.012)}
+  100%{opacity:1;transform:none}
+}
+@keyframes titleIn{
+  from{opacity:0;transform:translateY(12px) scale(.94)}
+  to{opacity:1;transform:none}
+}
+@keyframes avatarIn{
+  0%{opacity:0;transform:translateY(22px) scale(.68);animation-timing-function:cubic-bezier(.16,.78,.35,1)}
+  54%{opacity:1;transform:translateY(-3px) scale(1.075);animation-timing-function:ease-in-out}
+  80%{transform:translateY(1px) scale(.985);animation-timing-function:ease-out}
+  100%{opacity:1;transform:none}
+}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 #details{max-width:600px;margin:auto;animation:reveal .25s ease-out}
 .frame{width:100%;aspect-ratio:16/9;position:sticky;top:var(--top);margin-top:var(--top);z-index:3;border-radius:14px 14px 0 0;background:#131313;box-shadow:0 calc(-1 * var(--top)) #000}
@@ -98,8 +125,8 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1.32;margin:
 @keyframes pop{30%{transform:scale(1.36) rotate(-14deg);color:#ff3247}70%{transform:scale(.95) rotate(6deg)}}
 @keyframes ring{from{transform:scale(.75);opacity:1}to{transform:scale(1.62);opacity:0}}
 @keyframes dots{from{transform:scale(.55);opacity:1}to{transform:scale(1.75);opacity:0}}
-[role=tablist]{border-top:1px solid #393939;display:flex;gap:clamp(26px,8vw,44px)}
-[role=tab]{margin-top:-1px;border-top:4px solid transparent;height:55px;font-weight:650;letter-spacing:-.015em;font-size:16px;color:#989898}
+[role=tablist]{display:flex;gap:clamp(26px,8vw,44px)}
+[role=tab]{border-top:4px solid transparent;height:55px;font-weight:650;letter-spacing:-.015em;font-size:16px;color:#989898}
 [role=tab][aria-selected=true]{border-color:#e02625;color:#fff}
 [role=tabpanel]{padding:14px 0 20px;animation:reveal .18s ease-out}
 h3{font-size:17px;line-height:1.45}
@@ -228,11 +255,78 @@ html:has(#viewer[open]){overflow:hidden}
       <h1>우리, 결혼해요!</h1>
       <p class="launch"><b>4월 18일</b> 대공개!</p>
       <p class="select">프로필을 선택하세요</p>
-      <button id="couple" type="button"><img alt="" src="film/veil.webp"><span>기영과 민경</span></button>
+      <button id="couple" type="button"><img alt="" fetchpriority="high" src="film/veil.webp"><span>기영과 민경</span></button>
     </div>
   </section>
   <button type="button" id="intro" aria-label="오프닝 건너뛰기">
-    <svg viewBox="0 0 363 83" aria-label="LOVEFLIX"><use href="#word"/></svg>
+    <svg id="openingMark" viewBox="0 0 363 83" aria-hidden="true">
+      <defs>
+        <clipPath id="letterShapes" clip-rule="evenodd"></clipPath>
+        <linearGradient id="foldStart">
+          <stop stop-color="#79010a"/>
+          <stop offset=".11" stop-color="#bd0713"/>
+          <stop offset=".35" stop-color="currentColor"/>
+        </linearGradient>
+        <linearGradient id="foldTop" href="#foldStart" x1="0" y1="0" x2="0" y2="1"/>
+        <linearGradient id="foldBottom" href="#foldStart" x1="0" y1="1" x2="0" y2="0"/>
+        <linearGradient id="crossFold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset=".14" stop-color="currentColor"/>
+          <stop offset=".46" stop-color="#79010a"/>
+          <stop offset=".53" stop-color="#79010a"/>
+          <stop offset=".86" stop-color="currentColor"/>
+        </linearGradient>
+      </defs>
+      <g id="ribbons" fill="currentColor" clip-path="url(#letterShapes)">
+        <!-- 각 글자가 완성되면 같은 모양의 단색 면으로 접힌 부분의 음영을 지웁니다. -->
+        <!-- L -->
+        <rect class="down" width="14" height="69" fill="url(#foldBottom)" style="--at:0ms;--time:190ms"/>
+        <g transform="matrix(1 -.12 0 1 0 67)">
+          <rect class="right" width="39" height="17" style="--at:148ms;--time:115ms"/>
+        </g>
+        <rect class="finish" width="40" height="83" style="--at:340ms"/>
+        <!-- O -->
+        <rect class="left" x="46" y="61" width="42" height="17" fill="url(#foldStart)" style="--at:310ms;--time:110ms"/>
+        <rect class="up" x="46" width="14" height="78" fill="url(#foldTop)" style="--at:374ms;--time:165ms"/>
+        <rect class="right" x="46" width="42" height="14" style="--at:476ms;--time:104ms"/>
+        <rect class="down" x="74" y="14" width="14" height="63" fill="url(#foldTop)" style="--at:543ms;--time:136ms"/>
+        <rect class="finish" x="46" width="42" height="83" style="--at:686ms"/>
+        <!-- V -->
+        <g transform="matrix(1 0 .19 1 94 0)">
+          <rect class="down" width="18" height="75" fill="url(#foldBottom)" style="--at:512ms;--time:192ms"/>
+        </g>
+        <g transform="matrix(1 0 -.19 1 122 0)">
+          <rect class="up" width="18" height="75" style="--at:647ms;--time:167ms"/>
+        </g>
+        <rect class="finish" x="94" width="46" height="83" style="--at:820ms"/>
+        <!-- E -->
+        <rect class="left" x="147" y="59" width="39" height="14" fill="url(#foldStart)" style="--at:666ms;--time:100ms"/>
+        <rect class="up" x="147" width="14" height="73" fill="url(#foldTop)" style="--at:731ms;--time:194ms"/>
+        <rect class="right" x="161" y="29" width="21" height="13" fill="url(#foldStart)" style="--at:815ms;--time:106ms"/>
+        <rect class="right" x="147" width="39" height="14" style="--at:870ms;--time:104ms"/>
+        <rect class="finish" x="147" width="39" height="83" style="--at:980ms"/>
+        <!-- F -->
+        <rect class="right" x="196" width="39" height="14" style="--at:926ms;--time:108ms"/>
+        <rect class="down" x="196" y="14" width="14" height="59" fill="url(#foldTop)" style="--at:981ms;--time:181ms"/>
+        <rect class="right" x="210" y="30" width="20" height="13" fill="url(#foldStart)" style="--at:1060ms;--time:110ms"/>
+        <rect class="finish" x="196" width="39" height="83" style="--at:1180ms"/>
+        <!-- L -->
+        <rect class="down" x="243" width="14" height="62" fill="url(#foldBottom)" style="--at:1050ms;--time:174ms"/>
+        <g transform="matrix(1 .06 0 1 243 59.15)">
+          <rect class="right" width="38" height="16" style="--at:1180ms;--time:106ms"/>
+        </g>
+        <rect class="finish" x="243" width="38" height="83" style="--at:1300ms"/>
+        <!-- I -->
+        <rect class="up" x="290" width="14" height="78" style="--at:1246ms;--time:195ms"/>
+        <!-- X -->
+        <g transform="matrix(1 0 .41 1 312 0)">
+          <rect class="down" width="17" height="83" fill="url(#crossFold)" style="--at:1390ms;--time:240ms"/>
+        </g>
+        <g transform="matrix(1 0 -.42 1 345 0)">
+          <rect class="up" width="16.8" height="83" style="--at:1340ms;--time:235ms"/>
+        </g>
+        <rect class="finish" x="312" width="51" height="83" style="--at:1635ms"/>
+      </g>
+    </svg>
   </button>
   <article id="details" hidden aria-labelledby="filmTitle">
     <div class="frame">
@@ -257,7 +351,7 @@ html:has(#viewer[open]){overflow:hidden}
         <button class="film-save" type="button" aria-haspopup="dialog" aria-controls="saveNote"><svg><use href="#down"/></svg>저장</button>
       </div>
       <p class="synopsis">빅토리아 하버에 불이 하나둘 켜질 무렵, 기영과 민경은 잠시 걸음을 멈춘다. 홍콩의 밤, 두 사람이 나란히 서서 바라본 풍경과 서로를 바라보던 순간들.</p>
-      <p class="credit">출연<span>김기영, 김민경</span>촬영지<span>홍콩</span></p>
+      <p class="credit">출연<span>김기영, 김민경</span></p>
       <div class="actions">
         <button disabled type="button"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>내가 찜한 리스트</span></button>
         <button id="like" type="button" aria-label="평가 0회">
@@ -345,17 +439,31 @@ let pausedByUser = reducedMotion;
 let photoIndex = 0;
 let playingBeforeDialog = false;
 const profiles = $('profiles'), intro = $('intro');
+// 기존 LOVEFLIX 로고의 윤곽을 그대로 사용해 획의 끝과 O 안쪽을 잘라 냅니다.
+const openingMark = $('openingMark');
+const shapes = $('letterShapes');
+document.querySelectorAll('#word path').forEach(path => {
+  const outline = path.cloneNode();
+  outline.setAttribute('clip-rule',path.getAttribute('fill-rule') || 'nonzero');
+  shapes.append(outline);
+});
 profiles.inert = true;
-function enterProfiles() {
+const introFallback = setTimeout(() => enterProfiles(true),2800);
+function enterProfiles(animate = false) {
   if (intro.hidden) return;
+  clearTimeout(introFallback);
   intro.hidden = true;
   profiles.inert = false;
-  profiles.classList.add('reveal');
+  if (animate && !reducedMotion) profiles.classList.add('reveal');
 }
-intro.onclick = enterProfiles;
-intro.addEventListener('animationend',enterProfiles);
+intro.onclick = () => enterProfiles();
+openingMark.addEventListener('animationend',event => {
+  if (event.target === openingMark && event.animationName === 'unfold') enterProfiles(true);
+});
+$('couple').addEventListener('animationend',event => {
+  if (event.animationName === 'avatarIn') profiles.classList.remove('reveal');
+});
 if (reducedMotion) enterProfiles();
-setTimeout(enterProfiles,2300);
 [$('home'),document.querySelector('.return')].forEach(link => {
   link.addEventListener('click',event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -399,6 +507,7 @@ $('togglePreview').onclick = () => {
 };
 function showDetails() {
   enterProfiles();
+  profiles.classList.remove('reveal');
   profiles.hidden = true;
   $('details').hidden = false;
   window.scrollTo(0,0);

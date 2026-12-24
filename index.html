@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F3EEE2">
-<!-- Google Apps Script 웹 앱을 배포한 뒤 아래 content에 /exec 주소를 넣으세요. -->
-<meta name="rsvp-endpoint" content="">
+<!-- 참석 접수 전용 웹 앱입니다. 명단과 합계는 비공개 시트에서 확인합니다. -->
+<meta name="rsvp-endpoint" content="https://script.google.com/macros/s/AKfycbywHB9E1OYEH_Qt65h_Yo-3EcXBL26jsgzJhHbrZfNSlEPe10xQyDUTz8qhOlljG0M/exec">
 <!-- 네이버 클라우드 Maps > Web 서비스 URL에 https://linua3127.github.io 를 등록합니다. -->
 <meta name="naver-map-client-id" content="sixkxgqyng">
 <title>김기영 · 김민경 결혼합니다</title>
@@ -1447,6 +1447,25 @@ section{position:relative}
     if (!endpoint && !preview) {
       $('.rsvp').hidden = true;
       return;
+    }
+    // 접수 설정 전에는 응답을 받지 않고, 설정이 확인되면 섹션을 표시합니다.
+    if (endpoint) {
+      const section = $('.rsvp');
+      section.hidden = true;
+      let checking = false;
+      async function checkReady(){
+        if (!section.hidden || checking) return;
+        checking = true;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        try {
+          const res = await fetch(endpoint, {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store', signal:controller.signal});
+          if (res.ok && (await res.json()).ok === true) section.hidden = false;
+        } catch {} finally { clearTimeout(timer); checking = false; }
+      }
+      checkReady();
+      window.addEventListener('online', checkReady);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReady(); });
     }
     const storageKey = 'wedding-20270418-rsvp-v1';
     const sheet = $('#sheet');

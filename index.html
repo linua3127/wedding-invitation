@@ -1443,30 +1443,7 @@ section{position:relative}
   /* 참석 응답 */
   (function(){
     const endpoint = $('meta[name="rsvp-endpoint"]').content.trim();
-    const preview = !endpoint && location.protocol === 'file:';
-    if (!endpoint && !preview) {
-      $('.rsvp').hidden = true;
-      return;
-    }
-    // 접수 설정 전에는 응답을 받지 않고, 설정이 확인되면 섹션을 표시합니다.
-    if (endpoint) {
-      const section = $('.rsvp');
-      section.hidden = true;
-      let checking = false;
-      async function checkReady(){
-        if (!section.hidden || checking) return;
-        checking = true;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 20000);
-        try {
-          const res = await fetch(endpoint, {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store', signal:controller.signal});
-          if (res.ok && (await res.json()).ok === true) section.hidden = false;
-        } catch {} finally { clearTimeout(timer); checking = false; }
-      }
-      checkReady();
-      window.addEventListener('online', checkReady);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReady(); });
-    }
+    // 양식은 항상 열고, 최종 제출 시 서버의 접수 결과를 확인합니다.
     const storageKey = 'wedding-20270418-rsvp-v1';
     const sheet = $('#sheet');
     const form = $('#rsvpForm');
@@ -1478,13 +1455,19 @@ section{position:relative}
     let draft = null;
     let busy = false;
 
+    let memoryOnly = false;
     function savedState(){
-      if (preview) return draft;
-      return JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (memoryOnly) return draft;
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || 'null');
+      } catch { memoryOnly = true; return draft; }
     }
     function storeState(state){
-      if (preview) draft = state;
-      else localStorage.setItem(storageKey, JSON.stringify(state));
+      draft = state;
+      if (!memoryOnly) {
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+        catch { memoryOnly = true; }
+      }
     }
     function newId(){
       const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -1518,16 +1501,12 @@ section{position:relative}
 
     function refresh(){
       if (busy) return;
-      let saved = null;
-      try { saved = savedState(); } catch {}
+      const saved = savedState();
       $('#rsvpOpen').textContent = saved?.pending ? '참석 의사 다시 전달하기'
         : saved ? '참석 의사 수정하기' : '참석 의사 전달하기';
     }
     $('#rsvpOpen').addEventListener('click', () => {
-      let saved;
-      try { saved = savedState(); }
-      catch { toast('브라우저의 사이트 저장을 허용해 주세요.'); return; }
-      const values = saved || {};
+      const values = savedState() || {};
       form.hidden = false;
       done.hidden = true;
       done.classList.remove('in');
@@ -1537,12 +1516,13 @@ section{position:relative}
       select($('[data-name="side"]'), values.side);
       select($('[data-name="meal"]'), values.meal);
       select($('[data-name="attendance"]'), values.attending === false ? '불참' : '참석');
+      send.textContent = values.pending ? '다시 전달하기' : '전달하기';
       error.textContent = values.pending ? '접수 확인이 필요합니다. 다시 전달해 주세요.' : '';
       sheet.querySelector('.sheet').scrollTop = 0;
       openSheet(sheet);
     });
     async function save(request){
-      if (preview) return;
+      if (!endpoint) throw new Error('Missing endpoint');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 20000);
       try {
@@ -1594,21 +1574,19 @@ section{position:relative}
         storeState(request);
         const summary = request.side + ' · ' + name + ' 님 · ' +
           (attending ? count + '명 참석 · ' + request.meal : '불참');
-        $('#rsvpThanks').textContent = summary + '\n' + (preview
-          ? '미리보기입니다. 실제 집계는 연결 후 시작됩니다.'
-          : '참석 의사를 잘 전달받았습니다.');
+        $('#rsvpThanks').textContent = summary + '\n참석 의사를 잘 전달받았습니다.';
         form.hidden = true;
         done.hidden = false;
         sheet.querySelector('.sheet').scrollTop = 0;
         requestAnimationFrame(() => done.classList.add('in'));
         if (openWrap === sheet) done.querySelector('button').focus({preventScroll:true});
       } catch {
-        error.textContent = '접수 결과를 확인할 수 없어요. 다시 전달해 주세요.';
+        error.textContent = '접수 확인이 되지 않았어요. 잠시 후 다시 전달해 주세요.';
       } finally {
         busy = false;
         form.inert = false;
         $('#rsvpOpen').disabled = false;
-        send.textContent = '전달하기';
+        send.textContent = savedState()?.pending ? '다시 전달하기' : '전달하기';
         refresh();
       }
     });

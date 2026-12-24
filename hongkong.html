@@ -36,54 +36,60 @@ button svg,a svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;fil
 .round{position:absolute;z-index:2;display:grid;place-items:center;background:rgba(24,23,23,.62);color:#fff;border:1px solid #ffffff30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);width:44px;height:44px;border-radius:50%}
 .brand{color:var(--red)}
 #intro{position:fixed;inset:0;width:100%;height:100%;display:grid;place-items:center;background:#000;z-index:10;color:#e21420;overflow:hidden}
-#openingMark{width:min(71vw,47vh,390px);height:auto;stroke:none;animation:unfold 2.24s both}
+/* 완성된 첫 L의 중심을 기준으로, 조금 커지며 왼쪽으로 이동합니다. */
+#openingMark{
+  width:min(71vw,47vh,390px);height:auto;stroke:none;
+  transform-origin:5.37% 50%;animation:unfold 1.86s linear both;
+}
 @keyframes unfold{
-  0%,12%{transform:translateX(44.65%)}
-  78%,100%{transform:translateX(0)}
+  0%{transform:translateX(44.63%) scale(.945);animation-timing-function:ease-out}
+  9%{transform:translateX(44.25%) scale(1);animation-timing-function:cubic-bezier(.245,.12,.41,1)}
+  82%,100%{transform:translateX(0) scale(1)}
   0%,93%{opacity:1}
   100%{opacity:0}
 }
-/* 각 획의 시작점을 고정하고 그 방향으로만 늘립니다. */
-#ribbons rect{transform-box:fill-box;animation:ink var(--time,150ms) cubic-bezier(.32,.04,.34,1) var(--at) backwards}
+#ribbons rect{transform-box:fill-box}
+#ribbons :is(.down,.up,.right,.left){animation:ink var(--time) cubic-bezier(.32,.04,.34,1) var(--at) backwards}
 #ribbons .down{transform-origin:center top;--from:scaleY(0)}
 #ribbons .up{transform-origin:center bottom;--from:scaleY(0)}
 #ribbons .right{transform-origin:left center;--from:scaleX(0)}
 #ribbons .left{transform-origin:right center;--from:scaleX(0)}
-#ribbons .finish{animation:reveal 330ms ease-in-out var(--at) backwards}
+#ribbons .diagonal{animation-timing-function:cubic-bezier(.3,.07,.52,.94)}
+#ribbons .finish{animation:reveal var(--fade,290ms) ease-in-out var(--at) backwards}
 @keyframes ink{from{transform:var(--from)}to{transform:none}}
 #profiles{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;min-height:100vh;min-height:100dvh;overflow:hidden;text-align:center;background:#5c4e43}
 #home{top:calc(14px + var(--top));left:max(15px,env(safe-area-inset-left))}
 .portrait,.shade{position:absolute;inset:0;z-index:-2;width:100%}
 .portrait{height:86%;object-fit:cover;object-position:50% 24%}
 .shade{z-index:-1;background:linear-gradient(180deg,#120a0733,transparent 20%,transparent 36%,rgba(22,16,12,.43) 55%,#231c19 73%,#302721 86%,#413731)}
-.shade:after{content:"";position:absolute;left:-30%;width:160%;height:26%;bottom:-6%;border-radius:50% 50% 0 0/30% 30% 0 0;background:linear-gradient(180deg,#ffffff12,#d2baa44a)}
+/* 화면 높이와 하단 안전 영역에 상관없이 호의 정점은 프로필 사진 위에서 20% 지점에 놓입니다. */
+.profile-row{--avatar-size:clamp(75px,10.4svh,112px);position:relative;display:grid;justify-items:center}
+.profile-row::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;left:-30%;width:160%;
+  top:calc(var(--avatar-size) * .2);bottom:calc(-12svh - var(--bottom));
+  border-radius:50% 50% 0 0/30% 30% 0 0;background:linear-gradient(180deg,#ffffff12,#d2baa44a);
+}
 .choose{width:100%;padding:220px 10px calc(clamp(26px,5svh,68px) + var(--bottom));text-shadow:0 2px 18px #170b0388}
 .choose .brand{margin:auto;width:clamp(75px,10svh,108px);filter:drop-shadow(0 2px 5px #34120833)}
 h1{font:400 clamp(48px,min(15vw,7.9svh),84px)/1.12 Harbour,serif;letter-spacing:-.045em;color:#fff9ee;margin:4px auto 7px}
 .launch{font-size:clamp(15px,2.1svh,21px);letter-spacing:.01em}
 .select{margin:clamp(26px,5.2svh,65px) 0 clamp(12px,1.7svh,24px);font-size:clamp(14px,1.9svh,18px);color:#ded7d3}
 #couple{font-size:clamp(15px,1.85svh,19px);border-radius:14px;line-height:1.5}
-#couple img{width:clamp(75px,10.4svh,112px);aspect-ratio:1;object-fit:cover;object-position:center 13%;margin:0 auto 9px;border-radius:19%;box-shadow:0 0 0 1px #ffffff30;transition:transform .25s,box-shadow .25s}
-#couple:hover img,#couple:focus-visible img{transform:scale(1.045);box-shadow:0 0 0 2px white}
-#profiles.reveal{animation:reveal .2s ease-out backwards}
-#profiles.reveal .portrait{animation:posterIn .58s cubic-bezier(.32,.1,.28,1) .045s backwards;transform-origin:50% 46%}
-#profiles.reveal .choose :is(.brand,h1,.launch){animation:titleIn .42s .1s ease-out backwards}
-#profiles.reveal .select,#profiles.reveal #home{animation:reveal .33s .2s ease-out backwards}
-#profiles.reveal #couple{animation:avatarIn .52s .235s backwards;transform-origin:50% 40%}
+#couple img{width:var(--avatar-size);aspect-ratio:1;object-fit:cover;object-position:center 13%;margin:0 auto 9px;border-radius:19%;box-shadow:0 0 0 1px #ffffff30;transition:transform .25s,box-shadow .25s}
+#couple:focus-visible img{box-shadow:0 0 0 2px white}
+@media(hover:hover) and (pointer:fine){#couple:hover img{box-shadow:0 0 0 2px white}}
+#profiles.reveal{animation:reveal .16s ease-out backwards}
+/* 배경과 프로필은 한 프레임에 시작합니다. 확대는 원래 크기에서 끝납니다. */
+#profiles.reveal .portrait{animation:posterIn .41s cubic-bezier(.24,.07,.22,1) backwards;transform-origin:50% 46%}
+#profiles.reveal .choose :is(.brand,h1,.launch,.select){animation:avatarIn .32s cubic-bezier(.21,.08,.23,1) backwards;--entry-size:.93}
+#profiles.reveal #couple{animation:avatarIn .32s cubic-bezier(.21,.08,.23,1) backwards;transform-origin:50% 40%}
 @keyframes posterIn{
-  0%{opacity:0;transform:translateY(3%) scale(.83)}
-  70%{opacity:1;transform:translateY(0) scale(1.012)}
-  100%{opacity:1;transform:none}
-}
-@keyframes titleIn{
-  from{opacity:0;transform:translateY(12px) scale(.94)}
-  to{opacity:1;transform:none}
+  from{opacity:0;transform:scale(.86)}
+  to{opacity:1;transform:scale(1)}
 }
 @keyframes avatarIn{
-  0%{opacity:0;transform:translateY(22px) scale(.68);animation-timing-function:cubic-bezier(.16,.78,.35,1)}
-  54%{opacity:1;transform:translateY(-3px) scale(1.075);animation-timing-function:ease-in-out}
-  80%{transform:translateY(1px) scale(.985);animation-timing-function:ease-out}
-  100%{opacity:1;transform:none}
+  from{opacity:0;transform:scale(var(--entry-size,.83))}
+  to{opacity:1;transform:scale(1)}
 }
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 #details{max-width:600px;margin:auto;animation:reveal .25s ease-out}
@@ -192,7 +198,7 @@ html:has(#viewer[open]){overflow:hidden}
   #profiles{background:#171312;align-items:center;justify-content:flex-end}
   .portrait{width:62%;height:100%;object-position:50% 16%}
   .shade{background:linear-gradient(90deg,#15110e11,transparent 44%,#171312 62%)}
-  .shade:after{display:none}
+  .profile-row::before{display:none}
   .choose{padding:40px 5vw 40px 0;width:50%}
   h1{font-size:clamp(42px,6vw,95px)}
 }
@@ -204,7 +210,8 @@ html:has(#viewer[open]){overflow:hidden}
 @media(max-height:600px) and (orientation:landscape){
   #profiles .choose{padding-top:18px}
   h1{font-size:40px}
-  #couple img{width:62px;margin-bottom:5px}
+  .profile-row{--avatar-size:62px}
+  #couple img{margin-bottom:5px}
 }
 @media(min-width:930px){
   #details{max-width:1260px;display:grid;grid-template-columns:minmax(48%,1.32fr) minmax(385px,1fr);gap:34px;padding:clamp(30px,6vh,74px) 32px;align-items:start}
@@ -255,7 +262,9 @@ html:has(#viewer[open]){overflow:hidden}
       <h1>우리, 결혼해요!</h1>
       <p class="launch"><b>4월 18일</b> 대공개!</p>
       <p class="select">프로필을 선택하세요</p>
-      <button id="couple" type="button"><img alt="" fetchpriority="high" src="film/veil.webp"><span>기영과 민경</span></button>
+      <div class="profile-row">
+        <button id="couple" type="button"><img alt="" fetchpriority="high" src="film/veil.webp"><span>기영과 민경</span></button>
+      </div>
     </div>
   </section>
   <button type="button" id="intro" aria-label="오프닝 건너뛰기">
@@ -278,53 +287,53 @@ html:has(#viewer[open]){overflow:hidden}
       </defs>
       <g id="ribbons" fill="currentColor" clip-path="url(#letterShapes)">
         <!-- 각 글자가 완성되면 같은 모양의 단색 면으로 접힌 부분의 음영을 지웁니다. -->
-        <!-- L -->
-        <rect class="down" width="14" height="69" fill="url(#foldBottom)" style="--at:0ms;--time:190ms"/>
+        <!-- L · 처음부터 보이는 아이콘 -->
+        <rect width="14" height="69" fill="url(#foldBottom)"/>
         <g transform="matrix(1 -.12 0 1 0 67)">
-          <rect class="right" width="39" height="17" style="--at:148ms;--time:115ms"/>
+          <rect width="39" height="17"/>
         </g>
-        <rect class="finish" width="40" height="83" style="--at:340ms"/>
+        <rect class="finish" width="40" height="83" style="--at:110ms;--fade:420ms"/>
         <!-- O -->
-        <rect class="left" x="46" y="61" width="42" height="17" fill="url(#foldStart)" style="--at:310ms;--time:110ms"/>
-        <rect class="up" x="46" width="14" height="78" fill="url(#foldTop)" style="--at:374ms;--time:165ms"/>
-        <rect class="right" x="46" width="42" height="14" style="--at:476ms;--time:104ms"/>
-        <rect class="down" x="74" y="14" width="14" height="63" fill="url(#foldTop)" style="--at:543ms;--time:136ms"/>
-        <rect class="finish" x="46" width="42" height="83" style="--at:686ms"/>
+        <rect class="left" x="46" y="61" width="42" height="17" fill="url(#foldStart)" style="--at:145ms;--time:159ms"/>
+        <rect class="up" x="46" width="14" height="78" fill="url(#foldTop)" style="--at:240ms;--time:186ms"/>
+        <rect class="right" x="46" width="42" height="14" style="--at:346ms;--time:136ms"/>
+        <rect class="down" x="74" y="14" width="14" height="63" fill="url(#foldTop)" style="--at:410ms;--time:165ms"/>
+        <rect class="finish" x="46" width="42" height="83" style="--at:577ms"/>
         <!-- V -->
         <g transform="matrix(1 0 .19 1 94 0)">
-          <rect class="down" width="18" height="75" fill="url(#foldBottom)" style="--at:512ms;--time:192ms"/>
+          <rect class="down" width="18" height="75" fill="url(#foldBottom)" style="--at:320ms;--time:200ms"/>
         </g>
         <g transform="matrix(1 0 -.19 1 122 0)">
-          <rect class="up" width="18" height="75" style="--at:647ms;--time:167ms"/>
+          <rect class="up" width="18" height="75" style="--at:442ms;--time:158ms"/>
         </g>
-        <rect class="finish" x="94" width="46" height="83" style="--at:820ms"/>
+        <rect class="finish" x="94" width="46" height="83" style="--at:603ms"/>
         <!-- E -->
-        <rect class="left" x="147" y="59" width="39" height="14" fill="url(#foldStart)" style="--at:666ms;--time:100ms"/>
-        <rect class="up" x="147" width="14" height="73" fill="url(#foldTop)" style="--at:731ms;--time:194ms"/>
-        <rect class="right" x="161" y="29" width="21" height="13" fill="url(#foldStart)" style="--at:815ms;--time:106ms"/>
-        <rect class="right" x="147" width="39" height="14" style="--at:870ms;--time:104ms"/>
-        <rect class="finish" x="147" width="39" height="83" style="--at:980ms"/>
+        <rect class="left" x="147" y="59" width="39" height="14" fill="url(#foldStart)" style="--at:428ms;--time:125ms"/>
+        <rect class="up" x="147" width="14" height="73" fill="url(#foldTop)" style="--at:496ms;--time:188ms"/>
+        <rect class="right" x="161" y="29" width="21" height="13" fill="url(#foldStart)" style="--at:578ms;--time:121ms"/>
+        <rect class="right" x="147" width="39" height="14" style="--at:623ms;--time:112ms"/>
+        <rect class="finish" x="147" width="39" height="83" style="--at:735ms"/>
         <!-- F -->
-        <rect class="right" x="196" width="39" height="14" style="--at:926ms;--time:108ms"/>
-        <rect class="down" x="196" y="14" width="14" height="59" fill="url(#foldTop)" style="--at:981ms;--time:181ms"/>
-        <rect class="right" x="210" y="30" width="20" height="13" fill="url(#foldStart)" style="--at:1060ms;--time:110ms"/>
-        <rect class="finish" x="196" width="39" height="83" style="--at:1180ms"/>
+        <rect class="right" x="196" width="39" height="14" style="--at:557ms;--time:122ms"/>
+        <rect class="down" x="196" y="14" width="14" height="59" fill="url(#foldTop)" style="--at:614ms;--time:183ms"/>
+        <rect class="right" x="210" y="30" width="20" height="13" fill="url(#foldStart)" style="--at:685ms;--time:124ms"/>
+        <rect class="finish" x="196" width="39" height="83" style="--at:812ms"/>
         <!-- L -->
-        <rect class="down" x="243" width="14" height="62" fill="url(#foldBottom)" style="--at:1050ms;--time:174ms"/>
+        <rect class="down" x="243" width="14" height="62" fill="url(#foldBottom)" style="--at:672ms;--time:181ms"/>
         <g transform="matrix(1 .06 0 1 243 59.15)">
-          <rect class="right" width="38" height="16" style="--at:1180ms;--time:106ms"/>
+          <rect class="right" width="38" height="16" style="--at:795ms;--time:122ms"/>
         </g>
-        <rect class="finish" x="243" width="38" height="83" style="--at:1300ms"/>
+        <rect class="finish" x="243" width="38" height="83" style="--at:918ms"/>
         <!-- I -->
-        <rect class="up" x="290" width="14" height="78" style="--at:1246ms;--time:195ms"/>
+        <rect class="up" x="290" width="14" height="78" style="--at:809ms;--time:225ms"/>
         <!-- X -->
         <g transform="matrix(1 0 .41 1 312 0)">
-          <rect class="down" width="17" height="83" fill="url(#crossFold)" style="--at:1390ms;--time:240ms"/>
+          <rect class="down diagonal" width="17" height="83" fill="url(#crossFold)" style="--at:1040ms;--time:445ms"/>
         </g>
         <g transform="matrix(1 0 -.42 1 345 0)">
-          <rect class="up" width="16.8" height="83" style="--at:1340ms;--time:235ms"/>
+          <rect class="up diagonal" width="16.8" height="83" style="--at:935ms;--time:400ms"/>
         </g>
-        <rect class="finish" x="312" width="51" height="83" style="--at:1635ms"/>
+        <rect class="finish" x="312" width="51" height="83" style="--at:1486ms;--fade:185ms"/>
       </g>
     </svg>
   </button>
@@ -448,7 +457,7 @@ document.querySelectorAll('#word path').forEach(path => {
   shapes.append(outline);
 });
 profiles.inert = true;
-const introFallback = setTimeout(() => enterProfiles(true),2800);
+const introFallback = setTimeout(() => enterProfiles(true),2450);
 function enterProfiles(animate = false) {
   if (intro.hidden) return;
   clearTimeout(introFallback);
@@ -460,8 +469,8 @@ intro.onclick = () => enterProfiles();
 openingMark.addEventListener('animationend',event => {
   if (event.target === openingMark && event.animationName === 'unfold') enterProfiles(true);
 });
-$('couple').addEventListener('animationend',event => {
-  if (event.animationName === 'avatarIn') profiles.classList.remove('reveal');
+profiles.querySelector('.portrait').addEventListener('animationend',event => {
+  if (event.animationName === 'posterIn') profiles.classList.remove('reveal');
 });
 if (reducedMotion) enterProfiles();
 [$('home'),document.querySelector('.return')].forEach(link => {
